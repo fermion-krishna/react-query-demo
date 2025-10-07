@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 const fetchSuperHeros = () => {
   return axios.get('http://localhost:4000/superheroes');
@@ -8,6 +9,14 @@ const fetchSuperHeros = () => {
 const addSuperHero = (hero) => {
   return axios.post('http://localhost:4000/superheroes', hero);
 };
+
+const deleteSuperHero = (heroId) => {
+  return axios.delete(`http://localhost:4000/superheroes/${heroId}`);
+};
+
+const updateSuperHero = (hero) => {
+  return axios.put(`http://localhost:4000/superheroes/${hero.id}`, hero);
+}
 
 export const useSuperHeroesData = () => useQuery({ 
     queryKey: ['super-heros'], 
@@ -30,26 +39,6 @@ export const useAddSuperHeroData = () => {
     //       data: [...oldQueryData.data, data.data]
     //     }
     //   });
-    // },
-
-    // onMutate: async (newHero) => {
-    //   await queryClient.cancelQueries({ queryKey: ['super-heros'] });
-    //   const previousHeroData = queryClient.getQueryData(['super-heros']);
-
-    //   queryClient.setQueryData([['super-heros'], (oldQueryData) => {
-    //     return {
-    //       ...oldQueryData,
-    //       data: [...oldQueryData.data, { id: oldQueryData?.data?.length + 1, ...newHero }]
-    //     }
-    //   }]);
-
-    //   return { previousHeroData };
-    // },
-    // onError: (_error, _hero, context) => {
-    //   queryClient.setQueryData(['super-heros'], context.previousHeroData);
-    // },
-    // onSettled: () => {
-    //   queryClient.invalidateQueries({ queryKey: ['super-heros'] });
     // },
 
     onMutate: async (newHero, context) => {
@@ -81,4 +70,27 @@ export const useAddSuperHeroData = () => {
     onSettled: (_data, _error, _variables, _onMutateResult, context) =>
       context.client.invalidateQueries({ queryKey: ['super-heros'] }),
     })
+}
+
+export const useDeleteSuperHeroData = (heroId) => {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  return useMutation({
+    mutationFn: () => deleteSuperHero(heroId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['super-heros'] });
+      navigate('/rq-super-heroes');
+    },
+  });
+}
+
+export const useUpdateSuperHeroData = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateSuperHero,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['super-hero'] });
+    }
+  })
 }
