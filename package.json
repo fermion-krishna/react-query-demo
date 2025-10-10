@@ -43,6 +43,8 @@
     ]
   },
   "devDependencies": {
-    "@tanstack/eslint-plugin-query": "^5.91.0"
+    "@tanstack/eslint-plugin-query": "^5.91.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.1"
   }
 }
